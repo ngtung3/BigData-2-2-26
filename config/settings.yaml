@@ -1,0 +1,20 @@
+# [TV1] Cấu hình thu thập - BẢN NHÁP, chờ cả nhóm duyệt
+google_trends:
+  thu_vien: "trendspyg[analysis]==1.9.0"
+  geo: "VN"
+  hl: "vi-VN"
+  tz: -420                                  # giờ Việt Nam (UTC+7)
+  timeframe: "2024-01-01 2026-12-20"        # cố định để mọi lô cùng thang đo
+  tan_suat: "tuan"                          # Google tự trả về theo tuần với khoảng này
+  # interest over time lấy theo lô; interest by region và related queries lấy theo từng từ khóa.
+  # Không lấy related topics vì lớp tương thích pytrends của trendspyg không hỗ trợ.
+lo:
+  so_tu_khoa_toi_da: 5
+gioi_han_request:                           # số khởi điểm thận trọng, chỉnh lại sau khi chạy thử
+  nghi_giua_request_giay: 120
+  nghi_ngau_nhien_them_giay: 30             # bị chặn (429) thì chương trình tự dừng; chờ ít nhất 1 giờ rồi chạy lại
+  cache: "disk"
+  cookies: "disk"
+luu_tru:
+  thu_muc_tho: "data/raw"                   # không sửa dữ liệu thô
+  ma_hoa: "utf-8-sig"                       # mở bằng Excel không lỗi dấu tiếng Việt
