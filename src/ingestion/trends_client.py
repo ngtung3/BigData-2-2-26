@@ -11,8 +11,9 @@ import logging
 import time
 
 import pandas as pd
+from trendspyg.compat.exceptions import ResponseError
 from trendspyg.compat.request import TrendReq
-from trendspyg.exceptions import BrowserError, DownloadError, ParseError, RateLimitError
+from trendspyg.exceptions import BrowserError, RateLimitError
 
 log = logging.getLogger("collection")
 
@@ -22,37 +23,48 @@ COT_LIEN_QUAN = ["keyword", "type", "rank", "query", "value"]
 
 
 class BiChan(Exception):
-    """Google từ chối (429), hoặc từ chối và Chrome dự phòng không mở được: phải dừng hẳn."""
+    """Google từ chối (429) và Chrome dự phòng cũng không lấy được: phải dừng hẳn."""
 
 
 class TrendsClient:
-    def __init__(self, cau_hinh, so_lan_thu=3, cho_giay=20):
+    def __init__(self, cau_hinh, so_lan_thu=5, cho_giay=30, ngu=time.sleep):
         gt, gh = cau_hinh["google_trends"], cau_hinh["gioi_han_request"]
         self.geo = gt["geo"]
         self.timeframe = gt["timeframe"]
         self.so_lan_thu = so_lan_thu
         self.cho_giay = cho_giay
-        self.api = TrendReq(
-            hl=gt["hl"], tz=gt["tz"], cache=gh["cache"], cookies=gh["cookies"], engine="auto"
-        )
+        self.ngu = ngu
+        chung = dict(hl=gt["hl"], tz=gt["tz"], cache=gh["cache"], cookies=gh["cookies"])
+        # Không dùng engine="auto": khi đứt mạng nó mở luôn Chrome và báo lỗi Chrome,
+        # làm cả đợt phải dừng dù Google không hề chặn.
+        self.truc_tiep = TrendReq(engine="http", **chung)
+        self.qua_chrome = TrendReq(engine="browser", **chung)
+
+    def _lay(self, api, tu_khoa, ham):
+        api.build_payload(tu_khoa, geo=self.geo, timeframe=self.timeframe)
+        return ham(api)
 
     def _goi(self, tu_khoa, ham):
-        """Lỗi mạng thì chờ lâu dần rồi thử lại; lỗi 429 thì dừng ngay."""
+        """Đứt mạng: chờ lâu dần rồi thử lại. Google từ chối: thử Chrome một lần, không được thì dừng."""
         for lan in range(1, self.so_lan_thu + 1):
             try:
-                self.api.build_payload(tu_khoa, geo=self.geo, timeframe=self.timeframe)
-                return ham()
-            except (RateLimitError, BrowserError) as loi:
-                raise BiChan(str(loi)) from loi
-            except (DownloadError, ParseError) as loi:
+                return self._lay(self.truc_tiep, tu_khoa, ham)
+            except RateLimitError as loi:
+                log.warning("Google từ chối (%s), thử qua Chrome", loi)
+                break
+            except ResponseError as loi:
                 if lan == self.so_lan_thu:
                     raise
                 cho = self.cho_giay * 2 ** (lan - 1)
                 log.warning("Lỗi lần %d (%s), thử lại sau %d giây", lan, loi, cho)
-                time.sleep(cho)
+                self.ngu(cho)
+        try:
+            return self._lay(self.qua_chrome, tu_khoa, ham)
+        except (RateLimitError, BrowserError) as loi:
+            raise BiChan(str(loi)) from loi
 
     def lay_theo_thoi_gian(self, lo):
-        bang = self._goi(lo, self.api.interest_over_time)
+        bang = self._goi(lo, lambda api: api.interest_over_time())
         if bang.empty:
             return pd.DataFrame(columns=COT_THOI_GIAN)
         dai = bang.reset_index().melt(
@@ -65,9 +77,9 @@ class TrendsClient:
         # Cả hai bảng đến từ cùng một lần tải nên chỉ tốn một request.
         vung, lien_quan = self._goi(
             [tu],
-            lambda: (
-                self.api.interest_by_region(inc_low_vol=True, inc_geo_code=True),
-                self.api.related_queries(),
+            lambda api: (
+                api.interest_by_region(inc_low_vol=True, inc_geo_code=True),
+                api.related_queries(),
             ),
         )
         return self._bang_vung(vung, tu), self._bang_lien_quan(lien_quan, tu)

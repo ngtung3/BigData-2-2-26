@@ -4,7 +4,7 @@ import copy
 
 import pandas as pd
 import pytest
-from trendspyg.compat.exceptions import TooManyRequestsError
+from trendspyg.compat.exceptions import ResponseError, TooManyRequestsError
 from trendspyg.compat.request import TrendReq
 from trendspyg.exceptions import BrowserError
 
@@ -85,18 +85,53 @@ def test_luu_dung_cot_va_tieng_viet(tmp_path, google_gia):
 def test_bi_chan_thi_dung_va_chay_tiep_duoc(tmp_path, google_gia):
     google_gia["chan_tu"] = 4
     assert not chay(tmp_path)
-    assert google_gia["so_request"] == 4  # dừng ngay, không thử lại
+    assert google_gia["so_request"] == 5  # việc thứ 4: thử trực tiếp, thử Chrome, rồi dừng ngay
     google_gia.update(so_request=0, chan_tu=None)
     assert chay(tmp_path)
     assert google_gia["so_request"] == len(br.lap_danh_sach_viec(BO)) - 3  # chỉ làm phần thiếu
 
 
-def test_khong_mo_duoc_chrome_thi_dung(tmp_path, monkeypatch):
+def test_bi_chan_va_khong_mo_duoc_chrome_thi_dung(tmp_path, monkeypatch):
     def hong(self, *_, **__):
+        if self._engine == "http":
+            raise TooManyRequestsError("429")
         raise BrowserError("Chrome not found")
 
     monkeypatch.setattr(TrendReq, "_fetch", hong)
     assert not chay(tmp_path)
+
+
+def test_dut_mang_thi_cho_roi_thu_lai_khong_mo_chrome(monkeypatch):
+    cac_engine, cac_lan_cho = [], []
+
+    def fetch(self, keywords, **_):
+        cac_engine.append(self._engine)
+        if len(cac_engine) <= 2:
+            raise ResponseError("ConnectionError")
+        return {"interest_over_time": [
+            {"date": "2024-01-07T00:00:00+00:00", "values": dict.fromkeys(keywords, 5), "is_partial": False}
+        ]}
+
+    monkeypatch.setattr(TrendReq, "_fetch", fetch)
+    bang = TrendsClient(CAU_HINH, ngu=cac_lan_cho.append).lay_theo_thoi_gian(["homestay", "resort"])
+    assert len(bang) == 2
+    assert cac_engine == ["http"] * 3 and cac_lan_cho == [30, 60]
+
+
+def test_mat_mang_lau_thi_ghi_loi_va_lam_viec_tiep_theo(tmp_path, monkeypatch, google_gia):
+    that = TrendReq._fetch
+
+    def fetch(self, keywords, **k):
+        if keywords == ["du lịch đà nẵng"]:
+            raise ResponseError("ConnectionError")
+        return that(self, keywords, **k)
+
+    monkeypatch.setattr(TrendReq, "_fetch", fetch)
+    dot = br.DotThuThap(tmp_path, "thu", BO, CAU_HINH)
+    client = TrendsClient(CAU_HINH, ngu=lambda _: None)
+    assert not br.chay(client, dot, br.lap_danh_sach_viec(BO, mau=True), 0, 0, ngu=lambda _: None)
+    assert dot.meta["viec"]["tu_khoa/du_lich_da_nang"]["trang_thai"] == "loi"
+    assert dot.da_xong("tu_khoa/du_lich_da_lat")
 
 
 def test_doi_tu_khoa_thi_phai_chay_dot_moi(tmp_path, google_gia):
