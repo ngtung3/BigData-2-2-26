@@ -4,7 +4,7 @@ google_trends:
   geo: "VN"
   hl: "vi-VN"
   tz: -420                                  # giờ Việt Nam (UTC+7)
-  timeframe: "2024-01-01 2026-12-20"        # cố định để mọi lô cùng thang đo
+  timeframe: "2024-01-01 2026-12-26"        # cố định để mọi lô cùng thang đo
   tan_suat: "tuan"                          # Google tự trả về theo tuần với khoảng này
   # interest over time lấy theo lô; interest by region và related queries lấy theo từng từ khóa.
   # Không lấy related topics vì lớp tương thích pytrends của trendspyg không hỗ trợ.

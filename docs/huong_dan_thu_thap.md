@@ -12,7 +12,7 @@ py -m venv .venv
 
 1. Tạo môi trường Python riêng cho dự án.
 2. Cài thư viện.
-3. Kiểm thử code, không gọi Google. Kết quả đúng là `8 passed`.
+3. Kiểm thử code, không gọi Google. Kết quả đúng là `14 passed`.
 4. Xem danh sách request sẽ chạy.
 5. Lấy dữ liệu mẫu: 3 request, khoảng 5 phút.
 
@@ -20,6 +20,12 @@ Khi nhóm đã duyệt từ khóa, lấy đủ dữ liệu (33 request, hơn 1 g
 
 ```
 .venv\Scripts\python -m src.ingestion.batch_runner
+```
+
+Lấy thêm lượt xem Wikipedia và số khách quốc tế (chưa tới 1 phút):
+
+```
+.venv\Scripts\python -m src.ingestion.external_sources
 ```
 
 - Bị ngắt giữa chừng: chạy lại cùng lệnh, chương trình tự bỏ qua phần đã có. Nếu đã sang ngày khác, thêm `--dot <ngày cũ>`, ví dụ `--dot 2026-12-26`.
