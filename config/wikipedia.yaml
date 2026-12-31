@@ -1,0 +1,18 @@
+# [TV1] Bài Wikipedia tiếng Việt ứng với từng từ khóa điểm đến.
+# Sau khi sáp nhập tỉnh/xã (7/2025), nhiều bài bị đổi tên. Lượt xem tính theo tên bài, nên phải
+# lấy cả tên cũ và tên mới rồi cộng lại. Chỉ lấy một tên thì số liệu sẽ tụt giả tạo từ giữa 2025.
+du_an: "vi.wikipedia"
+bat_dau: "2023-12-31"     # Chủ nhật, trùng tuần đầu của Google Trends
+ket_thuc: "2026-12-26"    # Thứ Bảy, trùng tuần cuối
+bai_viet:
+  "du lịch đà nẵng": ["Đà Nẵng"]
+  "du lịch đà lạt": ["Đà Lạt"]
+  "du lịch phú quốc": ["Phú Quốc"]
+  "du lịch nha trang": ["Nha Trang", "Nha Trang (thành phố)"]
+  "du lịch sapa": ["Sa Pa", "Sa Pa (thị xã)"]
+  "du lịch hạ long": ["Vịnh Hạ Long", "Hạ Long", "Hạ Long (thành phố)"]
+  "du lịch huế": ["Huế"]
+  "du lịch hà giang": ["Hà Giang", "Hà Giang (tỉnh)"]
+  "du lịch vũng tàu": ["Vũng Tàu", "Vũng Tàu (thành phố)"]
+  "du lịch ninh bình": ["Ninh Bình"]
+  "du lịch quy nhơn": ["Quy Nhơn", "Quy Nhơn (thành phố)", "Quy Nhơn (phường)"]

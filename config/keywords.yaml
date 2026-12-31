@@ -1,0 +1,55 @@
+# [TV1] Bộ từ khóa du lịch Việt Nam - BẢN NHÁP, chờ cả nhóm duyệt
+# Đã thử trên Google Trends ngày 23/12/2026 (geo=VN, 01/01/2024 - 20/12/2026, theo tuần).
+
+tu_khoa_neo: "tour du lịch"      # có mặt trong mọi lô nhỏ và lô trung bình
+tu_khoa_bac_cau: "homestay"      # nối lô lớn với từ khóa neo
+
+nhom:
+  diem_den:            # Người Việt quan tâm nơi nào?
+    - "du lịch đà nẵng"
+    - "du lịch đà lạt"
+    - "du lịch phú quốc"
+    - "du lịch nha trang"
+    - "du lịch sapa"
+    - "du lịch hạ long"
+    - "du lịch huế"
+    - "du lịch hà giang"
+    - "du lịch vũng tàu"
+    - "du lịch ninh bình"
+    - "du lịch quy nhơn"
+  dich_vu:             # Họ chuẩn bị đặt gì?
+    - "tour du lịch"
+    - "homestay"
+    - "khách sạn"
+    - "resort"
+    - "vé máy bay"
+    - "vé tàu"
+  mua_vu_loai_hinh:    # Đi vào dịp nào, kiểu gì?
+    - "du lịch tết"
+    - "du lịch hè"
+    - "du lịch biển"
+    - "du lịch sinh thái"
+  thong_tin:           # Họ tìm hiểu gì trước chuyến đi?
+    - "địa điểm du lịch"
+    - "kinh nghiệm du lịch"
+    - "lịch trình du lịch"
+    - "du lịch tự túc"
+    - "du lịch giá rẻ"
+
+# Mỗi lô tối đa 5 từ khóa (giới hạn của Google Trends). Từ đầu tiên là từ dùng để quy đổi.
+lo:
+  - {ten: nho_1, tu_khoa: ["tour du lịch", "du lịch đà nẵng", "du lịch đà lạt", "du lịch phú quốc", "du lịch nha trang"]}
+  - {ten: nho_2, tu_khoa: ["tour du lịch", "du lịch sapa", "du lịch hạ long", "du lịch huế", "du lịch hà giang"]}
+  - {ten: nho_3, tu_khoa: ["tour du lịch", "du lịch vũng tàu", "du lịch ninh bình", "du lịch quy nhơn", "du lịch giá rẻ"]}
+  - {ten: nho_4, tu_khoa: ["tour du lịch", "du lịch tết", "du lịch hè", "du lịch biển", "du lịch sinh thái"]}
+  - {ten: nho_5, tu_khoa: ["tour du lịch", "địa điểm du lịch", "kinh nghiệm du lịch", "lịch trình du lịch", "du lịch tự túc"]}
+  - {ten: trung_binh, tu_khoa: ["tour du lịch", "homestay", "vé tàu", "resort"]}
+  - {ten: lon, tu_khoa: ["homestay", "khách sạn", "vé máy bay"]}
+
+# Đã thử và loại (156 tuần)
+da_loai:
+  "du lịch 30/4": "124 tuần bằng 0; đưa ngày lễ vào events.csv"
+  "du lịch 2/9": "138 tuần bằng 0; đưa ngày lễ vào events.csv"
+  "du lịch tâm linh": "38 tuần bằng 0, trung bình chỉ 2"
+  "du lịch hội an": "dữ liệu dùng được, bỏ để đủ 5 lô nhỏ; có thể thay cho quy nhơn"
+  "review du lịch": "tối đa chỉ 1 khi chung lô với resort"
